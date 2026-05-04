@@ -1,0 +1,20 @@
+name: Case Conflict Check
+
+on:
+  pull_request:
+    types: [opened, synchronize]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Detect case-only duplicate paths
+        run: |
+          dupes=$(git ls-files | sort -f | uniq -di)
+          if [ -n "$dupes" ]; then
+            echo "::error::Case-conflicting paths detected (breaks macOS/Windows checkouts):"
+            echo "$dupes"
+            exit 1
+          fi
+          echo "No case conflicts found."
